@@ -6,6 +6,9 @@
   },
   "scripts": {
     "start:final": "node app/server.mjs",
-    "test:final": "playwright test -c lectures/07-final-project"
+    "test:final": "playwright test tests --headed"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0"
   }
 }

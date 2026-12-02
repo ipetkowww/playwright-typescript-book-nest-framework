@@ -1,13 +1,10 @@
 import {defineConfig, devices} from "@playwright/test";
 
-const PORT = 3003;
-const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
+const PORT: number = 3003;
+const BASE_URL: string = `http://localhost:${PORT}`;
 
 export default defineConfig({
-    testDir: "lectures",
-    // Lectures 5, 6 and the final project need their local servers, so they have their own configs:
-    // npm run test:api   /   npm run test:scaling   /   npm run test:final
-    testIgnore: ["05-api-testing/**", "06-scaling/**", "07-final-project/**"],
+    testDir: "tests",
     timeout: 30_000,
     // On CI, fail the run if a test.only was committed by mistake.
     forbidOnly: !!process.env.CI,
@@ -16,11 +13,21 @@ export default defineConfig({
     reporter: [["html", {open: "never"}]],
     use: {
         baseURL: BASE_URL,
-        headless: true,
+        headless: false,
         screenshot: "only-on-failure",
         video: "retain-on-failure",
         trace: "on-first-retry",
     },
+
+    // Start the local app before the tests. Skipped when BASE_URL points to a real environment.
+    webServer: process.env.BASE_URL
+        ? undefined
+        : {
+            command: 'node server/server.mjs',
+            url: `${BASE_URL}/api/health`,
+            reuseExistingServer: !process.env.CI,
+            env: {PORT: String(PORT)},
+        },
     // Every test runs once per project. Test code never chooses the browser: the built-in
     // `page` fixture is created from the project's settings, so every pattern is cross-browser.
     // Run one browser with --project=chrome or --project=firefox.

@@ -1,0 +1,21 @@
+import {expect, test} from "@playwright/test";
+import {RegisterPage} from "../src/paje-objects/register-page"
+import {LoginPage} from "../src/paje-objects/login-page";
+import {AccountData, buildAccountData} from "../src/data/account-data";
+import {SearchPage} from "../src/paje-objects/search-page";
+
+test('A1 A new visitor can create an account and then log in with it.', async ({page}) => {
+    const newAccountData: AccountData = buildAccountData();
+
+    let registerPage: RegisterPage = new RegisterPage(page);
+    await registerPage.open();
+    const loginPage: LoginPage = await registerPage.createAccount(newAccountData);
+
+    await expect(loginPage.accountCreatedSuccessMessage).toBeVisible();
+    await expect(loginPage.accountCreatedSuccessMessage).toHaveText("Account created. You can log in now.")
+
+    const searchPage: SearchPage = await loginPage.login(newAccountData.email, newAccountData.password);
+    await expect(searchPage.currentUserField).toBeVisible();
+    await expect(searchPage.currentUserField).toHaveText(`Hello, ${newAccountData.fullName}`);
+    await expect(searchPage.logOutButton).toBeVisible();
+})
