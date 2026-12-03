@@ -1,8 +1,8 @@
-import {expect, test} from "@playwright/test";
-import {RegisterPage} from "../src/paje-objects/register-page"
-import {LoginPage} from "../src/paje-objects/login-page";
+import {test, expect} from '../src/fixtures/api-fixture';
+import {RegisterPage} from "../src/ui/paje-objects/register-page"
+import {LoginPage} from "../src/ui/paje-objects/login-page";
 import {AccountData, buildAccountData} from "../src/data/account-data";
-import {SearchPage} from "../src/paje-objects/search-page";
+import SearchPage from "../src/ui/paje-objects/search-page";
 
 test('A1 A new visitor can create an account and then log in with it.', async ({page}) => {
     const newAccountData: AccountData = buildAccountData();

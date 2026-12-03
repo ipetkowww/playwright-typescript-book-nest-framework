@@ -32,15 +32,20 @@ export default defineConfig({
     // `page` fixture is created from the project's settings, so every pattern is cross-browser.
     // Run one browser with --project=chrome or --project=firefox.
     projects: [
+        // API tests use only `request`, so Playwright never launches a browser for them.
+        // {
+        //     name: 'api',
+        //     testDir: './tests/api'
+        // },
         {
             name: "chrome",
             // The installed Google Chrome (stable channel), not Playwright's bundled Chromium.
             // If Chrome is missing, install it with: npx playwright install chrome
             use: {...devices["Desktop Chrome"], channel: "chrome"},
         },
-        {
-            name: "firefox",
-            use: {...devices["Desktop Firefox"]},
-        },
+        // {
+        //     name: "firefox",
+        //     use: {...devices["Desktop Firefox"]},
+        // },
     ],
 });

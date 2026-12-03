@@ -1,5 +1,5 @@
 import {Locator, Page} from "@playwright/test";
-import {AccountData} from "../data/account-data";
+import {AccountData} from "../../data/account-data";
 import {LoginPage} from "./login-page";
 
 export class RegisterPage {
