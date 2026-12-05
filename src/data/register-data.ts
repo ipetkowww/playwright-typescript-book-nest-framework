@@ -1,10 +1,16 @@
 import { faker } from '@faker-js/faker';
 
 export interface RegisterData {
-    id? : number;
     name: string;
     email: string;
     password: string;
+}
+
+export interface RegisterResponse {
+    id: number;
+    name: string;
+    email: string;
+    role: "customer" | "admin";
 }
 
 export function buildRegisterData(data: Partial<RegisterData> = {}): RegisterData {

@@ -1,7 +1,7 @@
 import {test as base, expect, APIRequestContext, BrowserContextOptions, APIResponse} from '@playwright/test';
 import {BooksApiClient} from '../api/books-api-client';
 import {AuthApiClient} from '../api/auth-api-client';
-import {buildRegisterData, RegisterData} from '../data/register-data';
+import {buildRegisterData, RegisterData, RegisterResponse} from '../data/register-data';
 import {LoginResponseData} from "../data/login-response-data";
 
 export type Options = {
@@ -61,7 +61,7 @@ export const test = base.extend<Options & Fixtures>({
         const authApi = new AuthApiClient(ctx);
 
         const user: RegisterData = buildRegisterData();
-        const registerResponse: APIResponse<RegisterData> = await authApi.register(user);
+        const registerResponse: APIResponse<RegisterResponse> = await authApi.register(user);
         expect(registerResponse.ok(), 'register failed').toBeTruthy();
 
         const loginResponse: APIResponse<LoginResponseData> = await authApi.login(user.email, user.password);

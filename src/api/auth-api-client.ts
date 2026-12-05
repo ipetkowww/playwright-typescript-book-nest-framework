@@ -1,5 +1,5 @@
 import {APIRequestContext, APIResponse} from "@playwright/test";
-import {RegisterData} from "../data/register-data";
+import {RegisterData, RegisterResponse} from "../data/register-data";
 import {LoginResponseData} from "../data/login-response-data";
 
 export class AuthApiClient {
@@ -7,7 +7,7 @@ export class AuthApiClient {
     constructor(private readonly request: APIRequestContext) {
     }
 
-    public async register(registerData: RegisterData): Promise<APIResponse<RegisterData>> {
+    public async register(registerData: RegisterData): Promise<APIResponse<RegisterResponse>> {
         return await this.request.post("/api/auth/register", {data: registerData});
     }
 
