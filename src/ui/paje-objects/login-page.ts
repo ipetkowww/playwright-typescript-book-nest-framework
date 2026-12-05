@@ -1,5 +1,5 @@
 import {Locator, Page} from "@playwright/test";
-import SearchPage from "./search-page"
+import {SearchPage} from "./search-page"
 
 export class LoginPage {
 

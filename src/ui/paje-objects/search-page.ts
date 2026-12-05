@@ -1,8 +1,13 @@
 import {Locator, Page} from "@playwright/test";
 import {GenreBookEnum} from "../../data/enums/genre-book-enum";
 import {BookCardComponent} from "../components/book-card-component"
+import {HeaderComponent} from "../components/header-component"
 
-class SearchPage {
+export class SearchPage {
+
+    public get headerComponent(): HeaderComponent {
+        return new HeaderComponent(this.page);
+    }
 
     public get currentUserField(): Locator {
         return this.page.getByTestId("current-user");
@@ -16,9 +21,17 @@ class SearchPage {
         return this.page.locator("select[name='genre']");
     }
 
+    public addToCartButtonForBook(bookTitle: string): Locator {
+        return this.page.getByRole('button', { name: `Add ${bookTitle} to cart` });
+    }
+
     public async bookCards(): Promise<BookCardComponent[]> {
         const cards = await this.page.getByTestId("book-card").all();
         return cards.map((card) => new BookCardComponent(card));
+    }
+
+    public get bookAddedToCartSuccessMessage(): Locator {
+        return this.page.locator(".success");
     }
 
 
@@ -33,6 +46,8 @@ class SearchPage {
     public async filterBooksByGenre(genre: GenreBookEnum): Promise<void> {
         await this.genreDropdown.selectOption(genre);
     }
-}
 
-export default SearchPage
+    public async addBookToCart(bookTitle: string): Promise<void> {
+        await this.addToCartButtonForBook(bookTitle).click();
+    }
+}

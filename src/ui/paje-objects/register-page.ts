@@ -1,5 +1,5 @@
 import {Locator, Page} from "@playwright/test";
-import {AccountData} from "../../data/account-data";
+import {RegisterData} from "../../data/register-data";
 import {LoginPage} from "./login-page";
 
 export class RegisterPage {
@@ -44,8 +44,8 @@ export class RegisterPage {
         await this.registerButton.click()
     }
 
-    public async createAccount(createAccountData: AccountData): Promise<LoginPage> {
-        await this.fillFullName(createAccountData.fullName);
+    public async createAccount(createAccountData: RegisterData): Promise<LoginPage> {
+        await this.fillFullName(createAccountData.name);
         await this.fillEmail(createAccountData.email);
         await this.fillPassword(createAccountData.password);
         await this.clickRegisterButton();
