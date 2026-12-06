@@ -1,7 +1,9 @@
 import {Locator} from "@playwright/test";
 
 export class BookCardComponent {
-    constructor(private readonly root: Locator) {}
+
+    constructor(private readonly root: Locator) {
+    }
 
     public get bookTitleLink(): Locator {
         return this.root.locator("a");

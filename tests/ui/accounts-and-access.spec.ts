@@ -1,14 +1,12 @@
-import {test, expect} from '../../src/fixtures/api-fixture';
-import {RegisterPage} from "../../src/ui/paje-objects/register-page"
-import {LoginPage} from "../../src/ui/paje-objects/login-page";
-import {RegisterData, buildRegisterData} from "../../src/data/register-data";
-import {SearchPage} from "../../src/ui/paje-objects/search-page";
+import {test, expect} from "../../src/fixtures/test-fixtures"
+import {LoginPage} from "../../src/ui/page-objects/login-page";
+import {buildRegisterData, invalidRegisterData, RegisterData} from "../../src/data/register-data";
+import {SearchPage} from "../../src/ui/page-objects/search-page";
 
 test('A1 A new visitor can create an account and then log in with it.', {tag: '@ui'},
-    async ({page}) => {
+    async ({registerPage}) => {
         const newAccountData: RegisterData = buildRegisterData();
 
-        let registerPage: RegisterPage = new RegisterPage(page);
         await registerPage.open();
         const loginPage: LoginPage = await registerPage.createAccount(newAccountData);
 
@@ -20,3 +18,40 @@ test('A1 A new visitor can create an account and then log in with it.', {tag: '@
         await expect(searchPage.currentUserField).toHaveText(`Hello, ${newAccountData.name}`);
         await expect(searchPage.logOutButton).toBeVisible();
     })
+
+for (const {title, data, errorMessage} of invalidRegisterData) {
+    test(`A2 Registration rejects invalid input (name, email, password rules), and the user sees why. => ${title}`, {tag: '@ui'},
+        async ({registerPage}) => {
+            await registerPage.open();
+            await registerPage.fillFullName(data.name);
+            await registerPage.fillEmail(data.email);
+            await registerPage.fillPassword(data.password);
+            await registerPage.clickRegisterButton();
+
+            await expect(registerPage.registerErrorMessage).toBeVisible();
+            await expect(registerPage.registerErrorMessage).toHaveText(errorMessage);
+        })
+}
+
+test('A3 An email address that is already registered cannot be used again.', {tag: '@ui'},
+    async ({registeredUser, registerPage}) => {
+        const registerData: RegisterData = buildRegisterData({email: registeredUser.email});
+
+        await registerPage.open();
+        await registerPage.createAccount(registerData);
+
+        await expect(registerPage.registerErrorMessage).toBeVisible();
+        await expect(registerPage.registerErrorMessage).toHaveText("Email is already registered");
+    })
+
+
+
+
+
+
+
+
+
+
+
+
