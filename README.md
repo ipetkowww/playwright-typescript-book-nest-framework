@@ -12,6 +12,7 @@ The Playwright configuration starts the local application at `http://localhost:3
 - Firefox for the `firefox` project
 
 ## Install
+If you would like to do it by hand, otherwise when you run any `npm` command described in **How to verify it** section, everything will be installed automatically
 
 ```bash
 npm install

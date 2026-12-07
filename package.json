@@ -7,6 +7,7 @@
   },
   "scripts": {
     "start:final": "node app/server.mjs",
+    "pretest:final": "npm install && npx playwright install",
     "test:final": "playwright test tests"
   },
   "dependencies": {
