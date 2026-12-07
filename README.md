@@ -23,18 +23,40 @@ The Playwright configuration starts `npm run start:final` automatically. Stop or
 
 ## How to verify it
 ```bash
-npm ci                                                                                  # clean install of dependencies from package-lock.json
-npx tsc --noEmit -p .                                                                   # return no errors
-npm run test:final                                                                      # run all tests (no need to star the server by hand!)                                                             # run all tests (no need to star the server by hand!)
-npm run test:final -- --list                                                            # listing all existed tests
-npm run test:final -- --project=chrome                                                  # run all UI tests (tests/ui/) using Chrome browser
-npm run test:final -- --project=firefox                                                 # run all UI tests (tests/ui/) using Firefox browser
-npm run test:final -- --project=api-tests                                               # run all API tests (tests/api)
-npm run test:final -- --workers=4 --repeat-each=3                                       # stability check: repeat each test 3x on 4 workers before release
-npm run test:final -- --shard=1/2                                                       # run the first half of the test suite
-npm run test:final -- --shard=2/2                                                       # run the second half of the test suite
-grep -rnE "waitForTimeout|test\.only|xpath=|//\w+\[" src tests utils --include="*.ts"   # find Playwright anti-patterns: hard waits, leftover test.only, and XPath selectors
-git diff --stat main -- ./app                                                           # show a summary of changes in the app folder compared to main
+# clean install of dependencies from package-lock.json
+npm ci
+# should return no errors
+npx tsc --noEmit -p .
+
+# run all tests (no need to star the server by hand!)
+npm run test:final
+
+# list all UI and API tests
+npm run test:final -- --list             
+
+# run all UI tests (tests/ui/) using Chrome browser
+npm run test:final -- --project=chrome
+
+# run all UI tests (tests/ui/) using Firefox browser
+npm run test:final -- --project=firefox
+
+ # run all API tests (tests/api)                                         
+npm run test:final -- --project=api-tests
+
+# stability check: repeat each test 3x on 4 workers before release                      
+npm run test:final -- --workers=4 --repeat-each=3
+
+# run the first half of the test suite                             
+npm run test:final -- --shard=1/2
+
+# run the second half of the test suite
+npm run test:final -- --shard=2/2
+
+# find Playwright anti-patterns: hard waits, leftover test.only, and XPath selectors
+grep -rnE "waitForTimeout|test\.only|xpath=|//\w+\[" src tests utils --include="*.ts"
+
+# show a summary of changes in the app folder compared to main
+git diff --stat main -- ./app
 ```
 
 ### View the report
