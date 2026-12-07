@@ -8,7 +8,7 @@ import {StatusCodes} from "http-status-codes";
 import {LoginResponseData} from "../data/login-response-data";
 import {OrderResponse} from "../data/orders-data";
 import {BookDataResponse} from "../data/book-data";
-import {AddToCartResponse} from "../data/add-to-cart-response";
+import {AddToCartResponse, Item} from "../data/add-to-cart-response";
 import {buildShippingDetailsData} from "../data/shipping-details-data";
 
 type ApiFixtures = {
@@ -55,8 +55,25 @@ export const test = base.extend<ApiFixtures & ApiOptions>({
         await use(new OrdersApiClient(authRequest));
     },
 
-    cartApi: async ({authRequest}, use) => {
-        await use(new CartApiClient(authRequest));
+    cartApi: async ({authRequest, tokenOverride}, use) => {
+        const cartApi: CartApiClient = new CartApiClient(authRequest)
+
+        await use(cartApi);
+
+        if (tokenOverride !== undefined) {
+            return;
+        }
+
+        let response: APIResponse<AddToCartResponse> = await cartApi.getCart();
+        expect(response.status(), "Clear data: cart state cannot be retrieved.").toEqual(StatusCodes.OK);
+        let addedItems: Item[] = (await response.json()).items;
+
+        for (const item of addedItems) {
+            await cartApi.deleteItem(item.bookId);
+        }
+
+        addedItems = (await (await cartApi.getCart()).json()).items;
+        expect(addedItems).toHaveLength(0);
     },
 
     registerData: async ({}, use) => {

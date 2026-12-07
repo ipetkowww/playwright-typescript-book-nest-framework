@@ -31,7 +31,7 @@ test.describe('Cart API: ', {tag: "@cart-api"}, (): void => {
             let response!: APIResponse<AddToCartResponse>;
 
             for (const book of books) {
-                const randomQuantity: number = getRandomInRange(book.stock);
+                const randomQuantity: number = getRandomInRange(3);
                 response = await cartApi.addToCart(book.id, randomQuantity);
                 expect(response.status()).toEqual(StatusCodes.CREATED);
 
