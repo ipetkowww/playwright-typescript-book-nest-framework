@@ -25,6 +25,7 @@ The Playwright configuration starts `npm run start:final` automatically. Stop or
 ```bash
 # clean install of dependencies from package-lock.json
 npm ci
+
 # should return no errors
 npx tsc --noEmit -p .
 
@@ -93,17 +94,75 @@ Then open `http://localhost:3003`.
 ├── tests/
 │   ├── api/                     # API specifications
 │   └── ui/                      # Browser specifications
-├── utils/                       # Shared utilities and optional reporters
+├── utils/                       # Shared utilities
 ├── playwright.config.ts         # Projects, web server, retries, and artifacts
 ├── package.json                 # npm scripts and dependencies
-├── all.txt                      # Recorded full-suite test discovery
-└── shards.txt                   # Recorded distributed test discovery
 ```
 
-Generated folders:
+## Test exports: `test` and `testAuth`
 
-- `playwright-report/`: HTML Playwright report
-- `test-results/`: screenshots, videos, traces, and Playwright failure artifacts
+Tests import Playwright's exports from [src/fixtures/test-fixtures.ts](src/fixtures/test-fixtures.ts), rather than directly from `@playwright/test`:
+
+```typescript
+import {test, expect} from "../../src/fixtures/test-fixtures";
+import {testAuth, expect} from "../../src/fixtures/test-fixtures";
+```
+
+### `test`
+
+`test` is the shared export for anonymous tests and API tests. It merges the UI and API fixtures, so one test can use:
+
+- Page objects such as `registerPage`, `searchPage`, and `myOrdersPage`
+- API clients such as `authApi`, `booksApi`, `cartApi`, and `ordersApi`
+- Data/setup fixtures such as `registerData`, `registeredUser`, and `loggedUser`
+
+Use `test` for an anonymous browser flow or for API coverage:
+
+```typescript
+test("A1 A new visitor can create an account", async ({registerPage}) => {
+    await registerPage.open();
+    // Test the anonymous registration flow.
+});
+```
+
+API tests do not need browser-specific setup:
+
+```typescript
+test("registers a new user", async ({authApi}) => {
+    const response = await authApi.register(buildRegisterData());
+    expect(response.status()).toBe(201);
+});
+```
+
+### `testAuth`
+
+`testAuth` is an extension of `test` for tests that require an authenticated customer. It reuses the `loggedUser` API fixture to register and log in a unique user during setup, then extends the Playwright `page` fixture:
+
+- It injects `booknest.token` and `booknest.user` into `localStorage`.
+- The init script runs before the application initializes.
+- It runs on every page load and frame.
+- The test starts in a logged-in state without manually performing the login UI flow.
+
+Use `testAuth` for cart, checkout, order, and other customer-only flows:
+
+```typescript
+testAuth("C1 A customer can add books to the cart", async ({searchPage}) => {
+    await searchPage.open();
+    // The page starts with an authenticated customer session.
+});
+```
+
+The combined test/fixture setup follows this flow:
+
+```text
+testAuth
+  -> mergeTests(ui-fixtures, api-fixtures)
+  -> register and log in through authApi
+  -> inject the resulting token and user into localStorage
+  -> run the test with authenticated page and shared API/UI fixtures
+```
+
+Use `test` when anonymity is part of the scenario or when testing APIs. Use `testAuth` when the scenario is for an already authenticated customer and the authentication UI is not the behavior under test.
 
 ## Design decisions
 
@@ -132,9 +191,15 @@ Generated folders:
 
 ### API-only cases
 
-| Case | Business behavior |
-|---|---|
-| Successful registration | Create a new user and verify `201`, normalized email, generated ID, customer role, and absence of password |
-| Registration name validation | Reject a name shorter than two characters and verify `400` plus the validation message |
+| Category | Case | Business behavior |
+|---|---|---|
+| Auth | Successful registration | Create a new user and verify `201`, normalized email, generated ID, customer role, and absence of password |
+| Auth | Registration name validation | Reject a name shorter than two characters and verify `400` with `Name must be at least 2 characters` |
+| Auth | Duplicate email registration | Reject registration with an existing email and verify `409` with `Email is already registered` |
+| Cart | Add to cart without Authorization | Reject the request and verify `401` with `Authentication required` |
+| Cart | Add to cart with an invalid token | Reject the request and verify `401` with `Authentication required` |
+| Cart | Add items to cart as an authenticated customer | Add two random books with generated quantities and verify `201` plus the exact book, quantity, price, and line-total data |
 
-Case IDs A1-E1 are embedded in the UI test titles. API tests are currently tagged `@api` and do not have case IDs in their titles.
+The cart unauthorized cases are generated from the configured missing-token and invalid-token scenarios. API tests are tagged `@api` and are executed through the `api-tests` Playwright project.
+
+Case IDs A1-E1 are embedded in the UI test titles. API tests do not currently use case IDs in their titles.
