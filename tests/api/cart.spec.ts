@@ -24,7 +24,7 @@ test.describe('Cart API: ', {tag: "@cart-api"}, (): void => {
     }
 
     test.describe("Authorized", (): void => {
-        testAuth.only("Can add items to cart", async ({booksApi, cartApi}): Promise<void> => {
+        testAuth("Can add items to cart", async ({booksApi, cartApi}): Promise<void> => {
             const books: BookDataResponse[] = (await booksApi.getRandomBooks(2))!;
 
             const expectedItems: Item[] = [];
