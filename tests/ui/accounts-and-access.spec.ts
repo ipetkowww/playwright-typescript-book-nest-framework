@@ -1,7 +1,8 @@
 import {test, expect} from "../../src/fixtures/test-fixtures"
 import {LoginPage} from "../../src/ui/page-objects/login-page";
-import {buildRegisterData, invalidRegisterData, RegisterData} from "../../src/data/register-data";
+import {buildRegisterData, RegisterData} from "../../src/data/register-data";
 import {SearchPage} from "../../src/ui/page-objects/search-page";
+import {invalidRegisterData} from "../../src/data/test-data/test-data";
 
 test('A1 A new visitor can create an account and then log in with it.', {tag: '@ui'},
     async ({registerPage}) => {

@@ -23,12 +23,21 @@ type ApiFixtures = {
     placedOrderOneItem: OrderResponse;
 }
 
-export const test = base.extend<ApiFixtures>({
-    authRequest: async ({playwright, loggedUser}, use) => {
+type ApiOptions = {
+    // string    = specified token (invalid, expired, etc.)
+    // null      = no Authorization header
+    // undefined = real token from loggedUser
+    tokenOverride: string | null | undefined;
+}
+
+export const test = base.extend<ApiFixtures & ApiOptions>({
+    tokenOverride: [undefined, {option: true}],
+
+    authRequest: async ({playwright, loggedUser, tokenOverride}, use) => {
+        const token = tokenOverride === undefined ? loggedUser.token : tokenOverride;
+
         const context: APIRequestContext = await playwright.request.newContext({
-            extraHTTPHeaders: {
-                Authorization: `Bearer ${loggedUser.token}`,
-            },
+            extraHTTPHeaders: token ? {Authorization: `Bearer ${token}`} : {},
         });
         await use(context);
         await context.dispose();
@@ -68,7 +77,7 @@ export const test = base.extend<ApiFixtures>({
     },
 
     placedOrderOneItem: async ({booksApi, cartApi, ordersApi}, use) => {
-        const bookData: BookDataResponse = (await booksApi.getRandomBooks(1))[0]!;
+        const bookData: BookDataResponse = (await booksApi.getRandomBooks())[0]!;
         const bookQuantity: number = 1;
         const addToCartAPIResponse: APIResponse<AddToCartResponse> = await cartApi.addToCart(bookData.id, bookQuantity);
         expect(addToCartAPIResponse.status(),

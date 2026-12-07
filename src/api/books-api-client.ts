@@ -6,8 +6,6 @@ import {StatusCodes} from "http-status-codes";
 
 export class BooksApiClient {
 
-    private readonly url: string = "/api/books";
-
     constructor(private readonly request: APIRequestContext) {
     }
 
@@ -44,7 +42,7 @@ export class BooksApiClient {
      * @returns The raw API response.
      */
     private fetchBooks(params?: Record<string, string>): Promise<APIResponse<BookDataResponse[]>> {
-        return this.request.get(this.url, {params});
+        return this.request.get("/api/books", {params});
     }
 
     /**
