@@ -14,3 +14,11 @@ export function getRandomItems<T>(array: T[], itemsCount: number = 1): T[] {
 
     return shuffled.slice(0, itemsCount);
 }
+
+/**
+ * Strips the currency symbol and any other non-numeric characters and returns the value as a number.
+ * Example: "€19.99" -> 19.99. Assumes "." as the decimal separator.
+ */
+export function removeCurrency(text: string): number {
+    return Number(text.replace(/[^\d.-]/g, ""));
+}

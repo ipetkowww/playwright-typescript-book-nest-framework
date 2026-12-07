@@ -1,7 +1,8 @@
 import {Locator, Page} from "@playwright/test";
 import {OrderPageItem} from "../../data/orders-data";
+import {removeCurrency} from "../../../utils/utils";
 
-export class OrdersPage {
+export class OrderPage {
 
     public readonly successPlaceOrderMessage: Locator;
     public readonly orderItemsTable: Locator;
@@ -51,17 +52,9 @@ export class OrdersPage {
         const [title, price, quantity, lineTotal] = await this.getRowCells(row).allInnerTexts();
         return {
             title: title!.trim(),
-            price: this.removeCurrency(price!),
+            price: removeCurrency(price!),
             quantity: Number(quantity!.trim()),
-            lineTotal: this.removeCurrency(lineTotal!),
+            lineTotal: removeCurrency(lineTotal!),
         };
-    }
-
-    /**
-     * Strips the currency symbol and any other non-numeric characters and returns the value as a number.
-     * Example: "€19.99" -> 19.99. Assumes "." as the decimal separator.
-     */
-    private removeCurrency(text: string): number {
-        return Number(text.replace(/[^\d.-]/g, ""));
     }
 }

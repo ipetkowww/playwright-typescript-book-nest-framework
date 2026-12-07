@@ -1,6 +1,6 @@
 import {Locator, Page} from "@playwright/test";
 import {ShippingDetailsData} from "../../data/shipping-details-data"
-import {OrdersPage} from "./orders-page"
+import {OrderPage} from "./order-page"
 
 export class CheckoutPage {
 
@@ -50,7 +50,7 @@ export class CheckoutPage {
      * @param shippingDetails Values to enter into the form.
      */
     public async fillShippingDetails(shippingDetails: ShippingDetailsData): Promise<void> {
-        await this.fillFullName(shippingDetails.name);
+        await this.fillFullName(shippingDetails.fullName);
         await this.fillAddress(shippingDetails.address);
         await this.fillCity(shippingDetails.city);
         await this.fillPostcode(shippingDetails.postcode);
@@ -60,14 +60,14 @@ export class CheckoutPage {
      * Completes checkout: fills the shipping details, optionally applies a promo code, and submits the order.
      * @param shippingDetails Values to enter into the shipping form.
      * @param promoCode Optional promo code. Skipped when omitted or empty.
-     * @returns The {@link OrdersPage} shown after the order is placed.
+     * @returns The {@link OrderPage} shown after the order is placed.
      */
-    public async placeOrder(shippingDetails: ShippingDetailsData, promoCode?: string): Promise<OrdersPage> {
+    public async placeOrder(shippingDetails: ShippingDetailsData, promoCode?: string): Promise<OrderPage> {
         await this.fillShippingDetails(shippingDetails);
         if (promoCode) {
             await this.fillPromoCode(promoCode);
         }
         await this.clickPlaceOrderButton();
-        return new OrdersPage(this.page);
+        return new OrderPage(this.page);
     }
 }

@@ -1,7 +1,7 @@
 import {faker} from "@faker-js/faker";
 
 export interface ShippingDetailsData {
-    name: string;
+    fullName: string;
     address: string;
     city: string;
     postcode: string;
@@ -9,7 +9,7 @@ export interface ShippingDetailsData {
 
 export function buildShippingDetailsData(data: Partial<ShippingDetailsData> = {}): ShippingDetailsData {
     return {
-        name: faker.person.fullName(),
+        fullName: faker.person.fullName(),
         address: faker.location.streetAddress(),
         city: faker.location.city(),
         postcode: faker.location.zipCode("####"),

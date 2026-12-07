@@ -1,5 +1,7 @@
 import {APIRequestContext, APIResponse} from "@playwright/test";
 import {OrderResponse} from "../data/orders-data";
+import {AddToCartResponse} from "../data/add-to-cart-response";
+import {ShippingDetailsData} from "../data/shipping-details-data";
 
 export class OrdersApiClient {
 
@@ -28,5 +30,10 @@ export class OrdersApiClient {
             throw new Error("Order not found.");
         }
         return order;
+    }
+
+    public async createOrder(addToCartResponse: AddToCartResponse, shippingDetailsData: ShippingDetailsData)
+        : Promise<APIResponse<OrderResponse>> {
+        return await this.request.post("/api/orders", {data: {addToCartResponse, shipping: shippingDetailsData}});
     }
 }

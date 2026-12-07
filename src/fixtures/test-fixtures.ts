@@ -18,7 +18,7 @@ export const test = mergeTests(uiTest, apiTest);
  * Relies on the `loggedUser` fixture (from the API fixtures) to provide the token and user data.
  * The init script runs on every page load and in every frame of this page, before the app's own scripts.
  */
-export const authTest = test.extend({
+export const testAuth = test.extend({
     page: async ({page, loggedUser}, use) => {
         await page.addInitScript(({token, user}) => {
             window.localStorage.setItem('booknest.token', token);

@@ -1,3 +1,5 @@
+import {Item} from "./add-to-cart-response"
+
 export interface OrderResponse {
     id: number
     userId: number
@@ -20,12 +22,12 @@ export interface ShippingAddress {
     postcode: string
 }
 
-export interface Item {
-    bookId: number
-    title: string
-    quantity: number
-    price: number
-    lineTotal: number
-}
-
 export type OrderPageItem = Omit<Item, "bookId">;
+
+export interface OrderRowData {
+    orderId: string;
+    date: string;
+    items: string;
+    total: string;
+    status: string;
+}
