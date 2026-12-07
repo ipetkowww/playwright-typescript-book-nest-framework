@@ -5,6 +5,7 @@ const BASE_URL: string = `http://localhost:${PORT}`;
 
 export default defineConfig({
     testDir: "tests",
+    fullyParallel: true,
     timeout: 30_000,
     // On CI, fail the run if a test.only was committed by mistake.
     forbidOnly: !!process.env.CI,
@@ -12,14 +13,13 @@ export default defineConfig({
     retries: process.env.CI ? 2 : 0,
     reporter: [
         ["html", {open: "never"}],
-        ['./utils/discovery-summary-reporter.ts']
     ],
     use: {
         baseURL: BASE_URL,
         headless: true,
         screenshot: "only-on-failure",
         video: "retain-on-failure",
-        trace: "on-first-retry",
+        trace: "retain-on-failure",
     },
 
     // Every test runs once per project. Test code never chooses the browser: the built-in
@@ -29,19 +29,16 @@ export default defineConfig({
         {
             name: 'api-tests',
             testDir: './tests/api',
-            use: {baseURL: BASE_URL},
         },
         {
             name: 'chrome',
             testDir: './tests/ui',
-            testIgnore: '**/api/**',
             use: {...devices["Desktop Chrome"], channel: "chrome"},
         },
         {
             name: 'firefox',
             testDir: './tests/ui',
-            testIgnore: '**/api/**',
-            use: {...devices["Desktop Firefox"], channel: "firefox"},
+            use: {...devices["Desktop Firefox"]},
         }
     ],
 
